@@ -1,5 +1,8 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -80,7 +83,32 @@ public class BigramModel {
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
         // TODO: implement
-        return null;
+        File file = new File(fileName);
+        BufferedReader reader = new BufferedReader(new FileReader(file));
+        String line = reader.readLine();
+        String[] file_vocab = new String[MAX_VOCABULARY_SIZE];
+        int wordCount = 0;
+
+        while (line != null && wordCount < MAX_VOCABULARY_SIZE){
+            String[] line_arg= line.trim().split("\\s+");
+
+            for( int i=0 ; i < line_arg.length && wordCount < MAX_VOCABULARY_SIZE ; i++){
+                String norm_word = normalizeWord(line_arg[i]);
+                if( norm_word != null ){
+                    if (findIndex(file_vocab, norm_word) == ELEMENT_NOT_FOUND){
+                    file_vocab[wordCount] = norm_word;
+                    wordCount += 1;
+                    }
+                }
+            }
+            line = reader.readLine();
+        }
+        String[] res_vocab = new String[wordCount];
+        for( int j=0 ; j < wordCount ; j++){
+            res_vocab[j]= file_vocab[j];
+        }
+        reader.close();
+        return res_vocab;
     }
 
     /*
@@ -89,7 +117,31 @@ public class BigramModel {
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
         // TODO: implement
-        return null;
+        File file = new File(fileName);
+        BufferedReader reader = new BufferedReader(new FileReader(file));
+        String line = reader.readLine();
+        int[][] counts = new int[vocabulary.length][vocabulary.length];
+
+        while (line != null){
+            String[] line_arg= line.trim().split("\\s+");
+
+            for( int i=0 ; i < (line_arg.length -1) ; i++){
+                String norm_word = normalizeWord(line_arg[i]);
+                if( norm_word != null ){
+                    String next_word = normalizeWord(line_arg[i+1]);
+                    if( next_word != null){
+                        int x = findIndex(vocabulary, norm_word);
+                        int y = findIndex(vocabulary, next_word);
+                        if ( x != ELEMENT_NOT_FOUND && y != ELEMENT_NOT_FOUND){
+                            counts[x][y] += 1;
+                        }
+                    }
+                }
+            }
+            line = reader.readLine();
+        }
+        reader.close();
+        return counts;
     }
 
     /*
