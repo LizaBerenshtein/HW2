@@ -225,7 +225,31 @@ public class BigramModel {
      */
     public boolean isLegalSentence(String sentence) { // Question 5
         // TODO: implement
-        return false;
+        String[] words = sentence.split(" ");
+
+        if (sentence.isEmpty()) {
+            return true;
+        }
+
+        if (words.length == 1) {
+            if (findIndex(mVocabulary, words[0]) != ELEMENT_NOT_FOUND){
+                return true;
+            }
+            return false;
+        }
+
+        for( int i=0 ; i < (words.length -1) ; i++){
+            int x = findIndex(mVocabulary, words[i]);
+            int y = findIndex(mVocabulary, words[i+1]);
+            if (x == ELEMENT_NOT_FOUND || y == ELEMENT_NOT_FOUND) {
+                return false;
+            }
+            if(mBigramCounts[x][y] == 0){
+                return false;
+            }
+        }
+
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
